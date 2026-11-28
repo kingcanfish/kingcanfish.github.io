@@ -14,6 +14,7 @@ body {
     background-color: #212121;
     font-size: 17px;
     overflow-x: hidden;
+    text-align: center;
 }
 
 .main,
@@ -264,14 +265,18 @@ body:not(.pending-init) .reveal-item {
 }
 
 .hello {
-    padding: 5% 0;
+    padding: clamp(56px, 11vh, 130px) 0 clamp(36px, 6vh, 64px);
 }
 
+/* padding-left 抵消 letter-spacing 在行尾多出的那一截，保证视觉上真正居中 */
 .hello h1 {
-    font-size: 78px;
-    letter-spacing: .2em;
+    font-size: clamp(40px, 5.6vw, 78px);
+    letter-spacing: .16em;
+    padding-left: .16em;
     font-weight: 1000;
     line-height: 1.35em;
+    text-wrap: balance;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, .45);
 }
 
 .hello .avatar {
@@ -284,7 +289,9 @@ body:not(.pending-init) .reveal-item {
 
 .readme {
     font-size: 18px;
-    letter-spacing: .2em;
+    letter-spacing: .14em;
+    max-width: 860px;
+    margin: 0 auto;
 }
 
 .readme sup {
@@ -293,26 +300,30 @@ body:not(.pending-init) .reveal-item {
 
 .readme p {
     margin-bottom: 1.8em;
+    text-wrap: balance;
 }
 
+/* 题记：比正文退后一层，下面用一道短线和自我介绍隔开 */
 #readme-line1 {
-    position: relative;
-    padding-left: 1.1em;
+    font-size: .9em;
     letter-spacing: .08em;
     line-height: 2.1;
-    color: rgba(255, 255, 255, .96);
+    color: rgba(255, 255, 255, .7);
+    margin-bottom: 0;
 }
 
-#readme-line1::before {
+#readme-line1::after {
     content: "";
-    position: absolute;
-    left: 0;
-    top: .38em;
-    width: 2px;
-    height: calc(100% - .76em);
+    display: block;
+    width: 44px;
+    height: 2px;
+    margin: 2.2em auto;
     border-radius: 2px;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, .88), rgba(255, 255, 255, .32));
-    box-shadow: 0 0 12px rgba(255, 255, 255, .2);
+    background: rgba(255, 255, 255, .32);
+}
+
+#readme-line4 {
+    color: rgba(255, 255, 255, .7);
 }
 
 #readme-line1 .signature-em {
@@ -387,6 +398,8 @@ ul.skill li .progress div {
 
 .footer {
     letter-spacing: .3em;
+    padding-left: .3em;
+    box-sizing: border-box;
 }
 
 .footer a {
@@ -403,6 +416,15 @@ ul.skill li .progress div {
     opacity: .3;
 }
 
+.find-me {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 20px;
+    max-width: 780px;
+    margin: 0 auto;
+}
+
 .find-me a {
     text-decoration: none;
     color: #fff;
@@ -417,7 +439,7 @@ ul.skill li .progress div {
     text-align: center;
     transition: .2s all;
     position: relative;
-    margin: 10px 20px 10px 0;
+    margin: 10px 0;
 }
 
 .find-me .item i {
@@ -434,7 +456,7 @@ ul.skill li .progress div {
     position: absolute;
     bottom: 0px;
     left: 0;
-    width: 80px;
+    width: 100%;
     height: auto;
     line-height: 1;
     z-index: 2;
@@ -470,35 +492,35 @@ ul.skill li .progress div {
 }
 
 .find-me .item:nth-child(1)::after {
-    background-color: #66ccff;
+    background-color: #8957e5;
 }
 
 .find-me .item:nth-child(2)::after {
-    background-color: #0088cc;
+    background-color: #f0883e;
 }
 
 .find-me .item:nth-child(3)::after {
-    background-color: #F58930;
+    background-color: #ea4335;
 }
 
 .find-me .item:nth-child(4)::after {
-    background-color: #28a9e0;
+    background-color: #e1306c;
 }
 
 .find-me .item:nth-child(5)::after {
-    background-color: #f09199;
+    background-color: #3ecf8e;
 }
 
 .find-me .item:nth-child(6)::after {
-    background-color: #f12d35;
+    background-color: #5c7e9e;
 }
 
 .find-me .item:nth-child(7)::after {
-    background-color: #555;
+    background-color: #29a9eb;
 }
 
 .find-me .item:nth-child(8)::after {
-    background-color: #b600ff;
+    background-color: #6b6b6b;
 }
 
 .find-me .item:hover {
@@ -521,11 +543,14 @@ ul.skill li .progress div {
 }
 
 .roll-tag.active {
-    display: inline-block;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 8px;
+    box-sizing: border-box;
 }
 
 .roll-tag span {
-    position: absolute;
     animation: tag-entering 0.1s ease-in-out;
     box-shadow: 0 0 20px rgba(0, 0, 0, .28);
     background-color: #333;
@@ -533,7 +558,6 @@ ul.skill li .progress div {
     padding: 10px 20px;
     display: inline-block;
     white-space: nowrap;
-    transform-origin: center left;
 }
 
 .roll-tag span::before {
@@ -552,7 +576,7 @@ ul.skill li .progress div {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
     max-width: 780px;
-    margin: 0;
+    margin: 0 auto;
 }
 
 .enter-list .item {
@@ -562,6 +586,7 @@ ul.skill li .progress div {
     text-decoration: none;
     height: 150px;
     background-color: #333;
+    border: 1px solid rgba(255, 255, 255, .07);
     border-radius: 10px;
     transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transform-style: preserve-3d;
@@ -600,7 +625,9 @@ ul.skill li .progress div {
     justify-content: center;
     text-align: center;
     z-index: 3;
-    padding: 0 14px;
+    font-size: 18px;
+    letter-spacing: .3em;
+    padding: 0 14px 0 calc(14px + .3em);
 }
 
 .enter-list .item .bg {
@@ -756,15 +783,35 @@ ul.skill li .progress div {
         padding: 20px 0;
     }
     .hello h1 {
-        font-size: 40px;
+        font-size: clamp(26px, 7.7vw, 40px);
+        letter-spacing: .1em;
+        padding-left: .1em;
     }
     .readme {
         font-size: 15px;
     }
     #readme-line1 {
-        padding-left: .8em;
         letter-spacing: .04em;
         line-height: 1.9;
+    }
+    /* 窄屏下不强制断行，交给 text-wrap: balance 排匀 */
+    #readme-line1 br,
+    #readme-line3 br {
+        display: none;
+    }
+    .find-me {
+        gap: 0 16px;
+    }
+    .find-me .item {
+        width: 64px;
+        height: 64px;
+        line-height: 64px;
+    }
+    .find-me .item:hover span {
+        bottom: 10px;
+    }
+    .enter-list .item .text {
+        font-size: 16px;
     }
     .roll-tag {
         height: 60px;

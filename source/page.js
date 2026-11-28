@@ -97,8 +97,9 @@ function initStarfield(){
   // cftx.stroke();
 
 
-  var centerX = cw;
-  var centerY = 0//-ch;
+  // 星轨的极点放在页面正上方，弧线左右对称地罩住居中的内容
+  var centerX = cw / 2;
+  var centerY = -ch * 0.12;
   var stars = [];
   var drawTimes = 0;
 
