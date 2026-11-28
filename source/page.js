@@ -599,15 +599,49 @@ function bindRollTrigger(){
   });
 }
 
-function getMsg(){
+function pickSlogan(){
   if (!slogans.length) {
+    return "";
+  }
+  return slogans[random(0, slogans.length - 1)];
+}
+
+function htmlToText(html){
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html || "";
+  return tmp.textContent || "";
+}
+
+// MiSans 按 unicode-range 切成了上百个分片，且是 font-display: swap。
+// 在页面淡入之前先把首屏用到的分片拉下来，避免「先出系统字体再跳成 MiSans」。
+// 超时就照常显示，不让慢网络卡住页面。
+function waitForFonts(sloganHtml, timeoutMs){
+  if (!document.fonts || !document.fonts.load) {
+    return Promise.resolve();
+  }
+  const pageText = ["main", "footer"].map((cls) => {
+    const el = document.querySelector("." + cls);
+    return el ? el.textContent : "";
+  }).join("");
+  const boldEl = document.querySelector(".readme .b");
+  // 标题和加粗文字落在 Heavy 字重上；乱码动画用到的字符也一并预取。
+  const heavyText = htmlToText(sloganHtml) + (boldEl ? boldEl.textContent : "") + SCRAMBLE_GLYPHS;
+
+  const loads = Promise.all([
+    document.fonts.load('400 18px "MiSans"', pageText),
+    document.fonts.load('700 18px "MiSans"', heavyText),
+  ]).catch(() => {});
+  const timeout = new Promise((resolve) => setTimeout(resolve, timeoutMs));
+  return Promise.race([loads, timeout]);
+}
+
+// 首屏显示之后，空闲时把其余 slogan 和 Roll 标签要用的分片也拉下来。
+function warmRemainingFonts(){
+  if (!document.fonts || !document.fonts.load) {
     return;
   }
-	var r = random(0,slogans.length-1);
-  const sloganEl = document.getElementById("slogan");
-  if (sloganEl) {
-	  scrambleElement(sloganEl, slogans[r], 600);
-  }
+  document.fonts.load('400 18px "MiSans"', tags.join("")).catch(() => {});
+  document.fonts.load('700 18px "MiSans"', slogans.map(htmlToText).join("")).catch(() => {});
 }
 
 function random(Min,Max){
@@ -618,15 +652,22 @@ function random(Min,Max){
 }
 
 function initPage(){
+  let slogan = "";
   loadSiteConfig().then((config) => {
     applySiteConfig(config);
-    getMsg();
     bindRollTrigger();
+    slogan = pickSlogan();
     console.log('Xinyu Kuo Homepage');
+    return waitForFonts(slogan, 2500);
   }).finally(() => {
+    const sloganEl = document.getElementById("slogan");
+    if (sloganEl && slogan) {
+      scrambleElement(sloganEl, slogan, 600);
+    }
     if (document.body) {
       document.body.classList.remove("pending-init");
     }
+    setTimeout(warmRemainingFonts, 1200);
   });
 }
 
