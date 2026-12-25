@@ -1,0 +1,77 @@
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:MiSans,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+[id]{scroll-margin-top:88px}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+ul,ol{list-style:none;padding:0}
+code,pre,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+#toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:99;
+  background:#000;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:330;transition:.2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important;animation:none!important}}
+
+:root{--paper:#fbfbfa;--ink:#0b1020;--soft:#667085;--sky:#d5e0ee;--night:#1f3f78;--wash:#eef2f7}
+body{background:var(--paper);color:var(--ink);font-weight:330;line-height:1.7}
+.wrap{width:min(1260px,100% - 48px);margin-inline:auto}
+header{position:sticky;top:0;z-index:10;background:rgba(251,251,250,.88);backdrop-filter:blur(12px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;font-size:14px}
+.logo{font-size:19px;font-weight:450}
+header nav{display:flex;align-items:center;gap:28px}
+header nav a:hover{color:var(--night)}
+.hero{padding:56px 0 0;text-align:center}
+h1{font-size:clamp(32px,4.4vw,56px);font-weight:250;line-height:1.45;letter-spacing:.01em}
+h1 span{display:block}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:32px 0 40px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:148px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;font-size:14px;transition:background .2s,color .2s}
+.pill:hover,.pill.on{background:var(--ink);color:#fff}
+.pill.on:hover{background:var(--night);border-color:var(--night)}
+.dither{position:relative;overflow:hidden;background:var(--sky)}
+.dither canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+.scene{height:clamp(300px,42vw,520px);border-radius:28px;cursor:crosshair;touch-action:pan-y}
+.about{max-width:760px;margin:112px auto;text-align:center;padding:0 24px}
+.about p{font-size:clamp(17px,1.6vw,20px);line-height:2;text-wrap:pretty}
+.about p+p{margin-top:24px;color:var(--soft);font-size:16px}
+.roll{display:inline-flex;align-items:center;gap:14px;margin-top:32px;padding:6px 6px 6px 22px;background:var(--wash);border-radius:999px;font-size:15px}
+.roll output{min-width:11em;text-align:left}
+.roll button{height:36px;padding:0 18px;border-radius:999px;background:#fff;font-size:14px}
+.roll button:hover{background:var(--ink);color:#fff}
+h2{font-size:clamp(28px,3vw,40px);font-weight:250;text-align:center;line-height:1.4}
+.places{display:grid;grid-template-columns:repeat(12,1fr);gap:40px 24px;margin-top:48px}
+.place:nth-child(1),.place:nth-child(4){grid-column:span 7}
+.place:nth-child(2),.place:nth-child(3){grid-column:span 5}
+.place .dither{height:300px;border-radius:24px}
+.place h3{font-size:24px;font-weight:450;margin-top:18px;line-height:1.3}
+.place p{color:var(--soft);font-size:15px;margin-top:4px}
+.verify{margin-top:128px;background:var(--wash);border-radius:28px;padding:clamp(32px,6vw,80px) clamp(20px,6vw,88px)}
+.verify>p{max-width:600px;margin:14px auto 0;text-align:center;color:var(--soft)}
+.fp{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:8px 16px;margin:48px 0 36px;font-size:clamp(20px,5vw,60px);font-weight:250;line-height:1.25;font-variant-numeric:tabular-nums}
+.verify .pills{margin:0 0 48px}
+.verify .pill:not(.on):not(:hover){background:#fff;border-color:#fff}
+.steps{display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:220px minmax(0,1fr) auto;align-items:center;gap:20px;background:#fff;border-radius:16px;padding:14px 14px 14px 24px;font-size:15px}
+.steps code{font-size:13px;overflow-x:auto;white-space:nowrap;color:#344054;padding:4px 0}
+.steps button{height:36px;padding:0 16px;border-radius:999px;background:var(--wash);font-size:13px}
+.steps button:hover{background:var(--ink);color:#fff}
+.contact{margin-top:128px;text-align:center}
+.contact>p{margin-top:14px;color:var(--soft)}
+.contact ul{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.contact a{display:flex;align-items:center;justify-content:center;gap:12px;height:64px;border-radius:14px;background:#f2f2f0;font-size:15px;font-weight:450;transition:background .2s}
+.contact a:hover{background:var(--sky)}
+footer{padding:96px 0 56px;text-align:center;font-size:13px;color:var(--soft)}
+footer a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--night);outline-offset:3px}
+@media(max-width:800px){
+  .wrap{width:calc(100% - 32px)}
+  header nav{gap:18px}
+  .places{grid-template-columns:minmax(0,1fr);gap:32px}.place:nth-child(n){grid-column:auto}.place .dither{height:220px}
+  .about{margin:72px auto}.pill{min-width:0;padding:0 20px}
+  .steps li{grid-template-columns:1fr auto;padding:16px}.steps code{grid-column:1/-1;grid-row:2}
+  .contact ul{grid-template-columns:1fr 1fr}
+}
+@media(max-width:360px){.fp{font-size:17px;gap:8px 6px}header nav{gap:14px}.roll output{min-width:0}}
+/* 等 MiSans 就位再显示，避免先出系统字体再跳变；.pending 由 index.html 的内联脚本加上，最迟 4 秒解除 */
+main,footer,header{transition:opacity .4s}
+.pending main,.pending footer,.pending header{opacity:0}
