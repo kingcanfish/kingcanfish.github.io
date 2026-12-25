@@ -19,11 +19,13 @@ body{background:var(--paper);color:var(--ink);font-weight:330;line-height:1.7}
 header{position:sticky;top:0;z-index:10;background:rgba(251,251,250,.88);backdrop-filter:blur(12px)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;font-size:14px}
 .logo{font-size:19px;font-weight:450}
-header nav{display:flex;align-items:center;gap:28px}
+header nav{display:flex;align-items:center;gap:28px;white-space:nowrap}
 header nav a:hover{color:var(--night)}
+header nav .lang{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;background:var(--wash)}
+header nav .lang:hover{background:var(--ink);color:#fff}
 .hero{padding:56px 0 0;text-align:center}
 h1{font-size:clamp(32px,4.4vw,56px);font-weight:250;line-height:1.45;letter-spacing:.01em}
-h1 span{display:block}
+h1 span{display:block;text-wrap:balance}
 .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:32px 0 40px}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:148px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;font-size:14px;transition:background .2s,color .2s}
 .pill:hover,.pill.on{background:var(--ink);color:#fff}
@@ -36,7 +38,7 @@ h1 span{display:block}
 .about p+p{margin-top:24px;color:var(--soft);font-size:16px}
 .roll{display:inline-flex;align-items:center;gap:14px;margin-top:32px;padding:6px 6px 6px 22px;background:var(--wash);border-radius:999px;font-size:15px}
 .roll output{min-width:11em;text-align:left}
-.roll button{height:36px;padding:0 18px;border-radius:999px;background:#fff;font-size:14px}
+.roll button{height:36px;padding:0 18px;border-radius:999px;background:#fff;font-size:14px;white-space:nowrap}
 .roll button:hover{background:var(--ink);color:#fff}
 h2{font-size:clamp(28px,3vw,40px);font-weight:250;text-align:center;line-height:1.4}
 .places{display:grid;grid-template-columns:repeat(12,1fr);gap:40px 24px;margin-top:48px}
@@ -71,7 +73,13 @@ footer a:hover{color:var(--ink)}
   .steps li{grid-template-columns:1fr auto;padding:16px}.steps code{grid-column:1/-1;grid-row:2}
   .contact ul{grid-template-columns:1fr 1fr}
 }
-@media(max-width:360px){.fp{font-size:17px;gap:8px 6px}header nav{gap:14px}.roll output{min-width:0}}
+@media(max-width:480px){
+  header .wrap{font-size:13px}.logo{font-size:17px}header nav{gap:12px}header nav .lang{padding:0 10px}
+  .hero .pills{gap:8px}.hero .pill{padding:0 15px}
+  .fp{font-size:clamp(16px,4.6vw,20px);gap:8px 6px}.roll output{min-width:0}
+}
+/* 最窄的手机放不下英文导航，Places 就在首屏下面，先收起它 */
+@media(max-width:350px){html[lang=en] header nav a:first-child{display:none}}
 /* 等 MiSans 就位再显示，避免先出系统字体再跳变；.pending 由 index.html 的内联脚本加上，最迟 4 秒解除 */
 main,footer,header{transition:opacity .4s}
 .pending main,.pending footer,.pending header{opacity:0}

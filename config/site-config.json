@@ -1,40 +1,40 @@
 {
   "site": {
-    "lang": "zh",
+    "lang": "en",
     "title": "Xinyu Kuo · Homepage",
-    "description": "Xinyu Kuo 的个人主页",
+    "description": "Xinyu Kuo's personal homepage",
     "keywords": "Xinyu Kuo, Homepage, Backend, Go, Rust, Cloud Native"
   },
   "profile": {
-    "greeting": "你好，我是 Xinyu Kuo",
-    "headline": "人生何处不青山",
-    "quote": "虽然我的脚步无法丈量每一寸土地，但我已将灵魂托付给那些奔腾的数字信号。它们化作无数透明的信使，替我轻吻过喜马拉雅的雪顶，聆听过撒哈拉的风声；最终在世界的每一个角落，留下我存在的、无声的涟漪。",
-    "bio": "目前在互联网行业做一些微小的工作。",
-    "closing": "希望能与你在比特之海的繁星下相见。"
+    "greeting": "Hi, I'm Xinyu Kuo",
+    "headline": "Green hills wherever life leads",
+    "quote": "My feet will never measure every inch of this earth, so I have entrusted my soul to the signals racing across it. They become countless invisible messengers, kissing the snows of the Himalayas for me, listening to the wind over the Sahara, and leaving in every corner of the world the silent ripples of my having been here.",
+    "bio": "For now, I do some humble work in the internet industry.",
+    "closing": "May we meet beneath the stars, on the sea of bits."
   },
   "entries": [
     {
       "art": "blog",
-      "label": "博客",
-      "desc": "写下来的长文章",
+      "label": "Blog",
+      "desc": "Longer things I've written",
       "url": "https://blog.gxy.plus"
     },
     {
       "art": "run",
-      "label": "履痕",
-      "desc": "跑步记录",
+      "label": "Runs",
+      "desc": "My running log",
       "url": "https://run.gxy.plus"
     },
     {
       "art": "photo",
-      "label": "光迹",
-      "desc": "拍下的照片",
+      "label": "Photos",
+      "desc": "Pictures I've taken",
       "url": "https://photo.gxy.plus"
     },
     {
       "art": "memos",
-      "label": "絮语",
-      "desc": "碎碎念，同步自 Telegram 频道",
+      "label": "Memos",
+      "desc": "Passing thoughts, synced from my Telegram channel",
       "url": "https://memos.gxy.plus"
     }
   ],
@@ -90,10 +90,10 @@
     "Linux User",
     "Coffee Driven",
     "Runner",
-    "Steam 玩家",
+    "Steam Gamer",
     "Counter Strike 2",
-    "持续交付爱好者",
-    "如果这个标签没意思，就再 Roll 一次"
+    "Continuous Delivery Fan",
+    "Boring tag? Roll again"
   ],
   "footer": {
     "text": "赣ICP备2022003182号-1",

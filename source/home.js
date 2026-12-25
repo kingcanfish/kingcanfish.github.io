@@ -2,6 +2,11 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const base = new URL('..', document.currentScript.src); // 站点根目录，/ 和 /zh/ 共用这份脚本
+const ZH = document.documentElement.lang === 'zh';
+const UI = ZH
+  ? { copyFailed: '没能复制，请手动选中', pgp: '已复制指纹', cmd: '已复制命令' }
+  : { copyFailed: "Couldn't copy. Select the text instead.", pgp: 'Fingerprint copied', cmd: 'Command copied' };
 let tags = [$('#tag').textContent];
 
 let toastTimer;
@@ -18,7 +23,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('on'), 1800);
 }
 
-async function copyText(text, label) {
+async function copyText(text, done) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -26,17 +31,17 @@ async function copyText(text, label) {
     t.style.cssText = 'position:fixed;opacity:0';
     document.body.append(t); t.select();
     const ok = document.execCommand('copy'); t.remove();
-    if (!ok) return toast('没能复制，请手动选中');
+    if (!ok) return toast(UI.copyFailed);
   }
-  toast('已复制' + label);
+  toast(done);
 }
 // data-copy="pgp" 复制分组后的指纹，其余复制同名 data-cmd 里的内容
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-copy]');
   if (!b) return;
   const k = b.dataset.copy;
-  if (k === 'pgp') copyText($$('#fp span').map((s) => s.textContent).join(' '), '指纹');
-  else copyText($(`[data-cmd="${k}"]`).textContent, '命令');
+  if (k === 'pgp') copyText($$('#fp span').map((s) => s.textContent).join(' '), UI.pgp);
+  else copyText($(`[data-cmd="${k}"]`).textContent, UI.cmd);
 });
 
 // 抽标签：先快后慢，停在一个和上次不同的标签上
@@ -140,9 +145,28 @@ const ART = {
       const d = Math.hypot(x - cx, (y - cy) * 2.1), r = f * H * 1.1; const w = Math.abs(d - r); if (w < 3) v = Math.max(v, .95 * (1 - f)); const w2 = Math.abs(d - r * .6); if (w2 < 2) v = Math.max(v, .7 * (1 - f)); } return v; } },
 };
 
-// ---- 配置：config/site-config.json 覆盖页面里的默认文案 ----
+// ---- 配置：config/site-config.json 覆盖页面里的默认文案，中文页再叠一层 site-config.zh.json ----
 const setText = (sel, v) => { if (v) $(sel).textContent = v; };
 const node = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+
+async function loadConfig() {
+  const signal = AbortSignal.timeout?.(2500);
+  const get = async (name) => {
+    const res = await fetch(new URL('config/' + name, base), { cache: 'no-cache', signal });
+    if (!res.ok) throw new Error(name + ' HTTP ' + res.status);
+    return res.json();
+  };
+  if (!ZH) return get('site-config.json');
+  // 两份都读到才用，免得中文页混进英文
+  const [c, zh] = await Promise.all([get('site-config.json'), get('site-config.zh.json')]);
+  return {
+    ...c,
+    site: { ...c.site, ...zh.site },
+    profile: { ...c.profile, ...zh.profile },
+    entries: c.entries?.map((e) => ({ ...e, ...zh.entries?.[e.art] })),
+    tags: zh.tags || c.tags,
+  };
+}
 
 function applyConfig(c) {
   const { site = {}, profile = {}, keys = {}, footer = {} } = c;
@@ -186,11 +210,9 @@ function fontsReady(ms) {
 
 (async () => {
   try {
-    const res = await fetch('./config/site-config.json', { cache: 'no-cache', signal: AbortSignal.timeout?.(2500) });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    applyConfig(await res.json());
+    applyConfig(await loadConfig());
   } catch (err) {
-    console.warn('没能读取 config/site-config.json，使用页面里的默认文案', err);
+    console.warn('没能读取配置，使用页面里的默认文案', err);
   }
   mountScene();
   $$('[data-art]').forEach((b) => ART[b.dataset.art] && mount(b, ART[b.dataset.art]));

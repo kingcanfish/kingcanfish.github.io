@@ -1,0 +1,48 @@
+{
+  "site": {
+    "lang": "zh",
+    "title": "Xinyu Kuo · Homepage",
+    "description": "Xinyu Kuo 的个人主页"
+  },
+  "profile": {
+    "greeting": "你好，我是 Xinyu Kuo",
+    "headline": "人生何处不青山",
+    "quote": "虽然我的脚步无法丈量每一寸土地，但我已将灵魂托付给那些奔腾的数字信号。它们化作无数透明的信使，替我轻吻过喜马拉雅的雪顶，聆听过撒哈拉的风声；最终在世界的每一个角落，留下我存在的、无声的涟漪。",
+    "bio": "目前在互联网行业做一些微小的工作。",
+    "closing": "希望能与你在比特之海的繁星下相见。"
+  },
+  "entries": {
+    "blog": {
+      "label": "博客",
+      "desc": "写下来的长文章"
+    },
+    "run": {
+      "label": "履痕",
+      "desc": "跑步记录"
+    },
+    "photo": {
+      "label": "光迹",
+      "desc": "拍下的照片"
+    },
+    "memos": {
+      "label": "絮语",
+      "desc": "碎碎念，同步自 Telegram 频道"
+    }
+  },
+  "tags": [
+    "Back End Developer",
+    "Golang",
+    "Rust",
+    "Web Development",
+    "Distributed Systems",
+    "Cloud Native",
+    "Open Source Learner",
+    "Linux User",
+    "Coffee Driven",
+    "Runner",
+    "Steam 玩家",
+    "Counter Strike 2",
+    "持续交付爱好者",
+    "如果这个标签没意思，就再 Roll 一次"
+  ]
+}

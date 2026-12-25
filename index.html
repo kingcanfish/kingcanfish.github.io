@@ -1,12 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Xinyu Kuo · Homepage</title>
-  <meta name="description" content="Xinyu Kuo 的个人主页">
+  <meta name="description" content="Xinyu Kuo's personal homepage">
   <meta name="keywords" content="Xinyu Kuo, Homepage, Backend, Go, Rust, Cloud Native">
   <meta name="theme-color" content="#fbfbfa">
+  <link rel="alternate" hreflang="en" href="https://gxy.plus/">
+  <link rel="alternate" hreflang="zh" href="https://gxy.plus/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://gxy.plus/">
   <link rel="icon" type="image/jpeg" href="./favicon.jpeg">
   <link rel="apple-touch-icon" href="./source/img/avatar.jpg">
   <script>
@@ -24,46 +27,46 @@
 <!-- 页面里的文案是默认值，加载后会被 config/site-config.json 覆盖 -->
 <header><div class="wrap">
   <a class="logo" href="#top">kingcanfish</a>
-  <nav><a href="#places">去处</a><a href="#verify">验证</a><a href="#contact">联系</a></nav>
+  <nav><a href="#places">Places</a><a href="#verify">Verify</a><a href="#contact">Contact</a><a class="lang" href="./zh/" lang="zh" hreflang="zh" aria-label="切换到中文">中文</a></nav>
 </div></header>
 <main id="top">
   <section class="hero wrap">
-    <h1><span id="greeting">你好，我是 Xinyu Kuo</span><span id="headline">人生何处不青山</span></h1>
+    <h1><span id="greeting">Hi, I'm Xinyu Kuo</span><span id="headline">Green hills wherever life leads</span></h1>
     <div class="pills">
-      <a class="pill on" href="https://blog.gxy.plus">读博客</a>
+      <a class="pill on" href="https://blog.gxy.plus">Read the blog</a>
       <a class="pill" href="https://github.com/kingcanfish" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="pill" href="#verify">验证身份</a>
+      <a class="pill" href="#verify">Verify it's me</a>
     </div>
-    <div class="dither scene" id="scene" role="img" aria-label="群山之上的星轨，网点画"></div>
+    <div class="dither scene" id="scene" role="img" aria-label="Star trails over mountains, drawn in dots"></div>
   </section>
   <section class="about">
-    <p id="quote">虽然我的脚步无法丈量每一寸土地，但我已将灵魂托付给那些奔腾的数字信号。它们化作无数透明的信使，替我轻吻过喜马拉雅的雪顶，聆听过撒哈拉的风声；最终在世界的每一个角落，留下我存在的、无声的涟漪。</p>
-    <p id="bio">目前在互联网行业做一些微小的工作。</p>
-    <div class="roll"><output id="tag">Back End Developer</output><button id="roll" type="button">换个标签</button></div>
+    <p id="quote">My feet will never measure every inch of this earth, so I have entrusted my soul to the signals racing across it. They become countless invisible messengers, kissing the snows of the Himalayas for me, listening to the wind over the Sahara, and leaving in every corner of the world the silent ripples of my having been here.</p>
+    <p id="bio">For now, I do some humble work in the internet industry.</p>
+    <div class="roll"><output id="tag">Back End Developer</output><button id="roll" type="button">Another tag</button></div>
   </section>
   <section class="wrap" id="places">
-    <h2>可以去这些地方找我</h2>
+    <h2>Where to find me</h2>
     <div class="places" id="placeList">
-      <a class="place" href="https://blog.gxy.plus"><div class="dither" data-art="blog"></div><h3>博客</h3><p>写下来的长文章</p></a>
-      <a class="place" href="https://run.gxy.plus"><div class="dither" data-art="run"></div><h3>履痕</h3><p>跑步记录</p></a>
-      <a class="place" href="https://photo.gxy.plus"><div class="dither" data-art="photo"></div><h3>光迹</h3><p>拍下的照片</p></a>
-      <a class="place" href="https://memos.gxy.plus"><div class="dither" data-art="memos"></div><h3>絮语</h3><p>碎碎念，同步自 Telegram 频道</p></a>
+      <a class="place" href="https://blog.gxy.plus"><div class="dither" data-art="blog"></div><h3>Blog</h3><p>Longer things I've written</p></a>
+      <a class="place" href="https://run.gxy.plus"><div class="dither" data-art="run"></div><h3>Runs</h3><p>My running log</p></a>
+      <a class="place" href="https://photo.gxy.plus"><div class="dither" data-art="photo"></div><h3>Photos</h3><p>Pictures I've taken</p></a>
+      <a class="place" href="https://memos.gxy.plus"><div class="dither" data-art="memos"></div><h3>Memos</h3><p>Passing thoughts, synced from my Telegram channel</p></a>
     </div>
   </section>
   <section class="wrap verify" id="verify">
-    <h2>验证是不是我</h2>
-    <p>这是我的 PGP 公钥指纹。收到署名是我的文件或消息时，用它核对签名；也可以用这把公钥给我发加密内容。</p>
+    <h2>Check it's really me</h2>
+    <p>This is my PGP key fingerprint. When a file or message claims to be from me, check its signature against this key. You can also use the key to send me something encrypted.</p>
     <div class="fp" id="fp"><span>B384</span><span>4E86</span><span>EDB2</span><span>FB1D</span><span>0C36</span><span>4ED2</span><span>ED15</span><span>5E80</span><span>0651</span><span>A254</span></div>
-    <div class="pills"><button class="pill on" type="button" data-copy="pgp">复制指纹</button><a class="pill" href="./pgp.asc" download="kingcanfish.asc">下载公钥</a></div>
+    <div class="pills"><button class="pill on" type="button" data-copy="pgp">Copy fingerprint</button><a class="pill" href="./pgp.asc" download="kingcanfish.asc">Download key</a></div>
     <ul class="steps">
-      <li><span>导入公钥</span><code tabindex="0" data-cmd="import">curl -fsSL https://gxy.plus/pgp.asc | gpg --import</code><button type="button" data-copy="import">复制</button></li>
-      <li><span>核对指纹</span><code tabindex="0" data-cmd="show">gpg --fingerprint B3844E86EDB2FB1D0C364ED2ED155E800651A254</code><button type="button" data-copy="show">复制</button></li>
-      <li><span>和 GitHub 上的对照</span><code tabindex="0" data-cmd="github">curl -fsSL https://github.com/kingcanfish.gpg | gpg --show-keys --with-fingerprint</code><button type="button" data-copy="github">复制</button></li>
+      <li><span>Import the key</span><code tabindex="0" data-cmd="import">curl -fsSL https://gxy.plus/pgp.asc | gpg --import</code><button type="button" data-copy="import">Copy</button></li>
+      <li><span>Compare the fingerprint</span><code tabindex="0" data-cmd="show">gpg --fingerprint B3844E86EDB2FB1D0C364ED2ED155E800651A254</code><button type="button" data-copy="show">Copy</button></li>
+      <li><span>Cross-check with GitHub</span><code tabindex="0" data-cmd="github">curl -fsSL https://github.com/kingcanfish.gpg | gpg --show-keys --with-fingerprint</code><button type="button" data-copy="github">Copy</button></li>
     </ul>
   </section>
   <section class="wrap contact" id="contact">
-    <h2>联系我</h2>
-    <p id="closing">希望能与你在比特之海的繁星下相见。</p>
+    <h2>Get in touch</h2>
+    <p id="closing">May we meet beneath the stars, on the sea of bits.</p>
     <ul id="social">
       <li><a href="https://github.com/kingcanfish" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github fa-fw"></i>GitHub</a></li>
       <li><a href="mailto:hi@gxy.plus" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-envelope fa-fw"></i>Email</a></li>
