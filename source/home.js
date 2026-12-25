@@ -128,10 +128,18 @@ const mountScene = () => mount($('#scene'), { paper: '#d5e0ee', ink: '#1f3f78', 
 
 // 四个去处各有一张小画
 const ART = {
-  blog:  { paper: '#dfe4da', ink: '#47593f', setup: (W, H) => (x, y, i, t) => { // 一行行写下去的字
-    const row = y / 9 | 0, inRow = y % 9 < 4, m = W * .12, len = (.5 + hash(row * 3.1) * .5) * (W - 2 * m), para = row % 6 === 5;
-    const typed = ((t * 26) % (H / 9 * 60 + 200)), show = row * 60 < typed + 400;
-    return inRow && !para && show && x > m && x < m + len && hash(Math.floor(x / 5) + row * 57) > .18 ? 1 : .14 * Math.pow(y / H, 2); } },
+  blog:  { paper: '#dfe4da', ink: '#47593f', setup: (W, H) => { // 逐字写下去，写满一行就往上卷一行；每五行空一行
+    const m = Math.round(W * .12), cells = Math.floor((W - 2 * m) / 5), top = Math.floor(H * .72), LINE = 3, GAP = .8, PARA = LINE * 5 + GAP;
+    const width = (g) => g % 6 === 5 ? 0 : Math.round((.5 + hash(g * 3.1) * .5) * cells);
+    let now = -1, g0, typed, shift, caret;
+    return (x, y, i, t) => {
+      if (t !== now) { now = t;
+        const c = Math.floor(t / PARA), u = t - c * PARA, k = Math.min(5, Math.floor(u / LINE)), p = k < 5 ? (u - k * LINE) / LINE : (u - LINE * 5) / GAP;
+        g0 = 600 + c * 6 + k; typed = Math.floor(width(g0) * Math.min(1, p / .8)); shift = Math.round(9 * smooth(k < 5 ? .86 : .5, 1, p)); caret = p < .8 || p > .86 || k === 5; }
+      const yy = y + shift - top, row = Math.floor(yy / 9), inRow = yy - row * 9 < 4, col = Math.floor((x - m) / 5), g = g0 + row;
+      if (row === 0 && caret && x >= m + typed * 5 && x < m + typed * 5 + 2 && yy < 5) return 1;
+      return row <= 0 && inRow && col >= 0 && col < (row ? width(g) : typed) && hash(col + g * 57) > .18 ? 1 : .14 * Math.pow(y / H, 2);
+    }; } },
   run:   { paper: '#eadfce', ink: '#8a5a2b', setup: (W, H) => (x, y, i, t) => { // 跑道
     const cx = Math.max(0, Math.abs(x - W / 2) - W * .16), d = Math.hypot(cx, (y - H / 2) * 1.05), lane = d / (H * .075);
     if (lane < 2.4 || lane > 6.4) return 0; const a = Math.atan2(y - H / 2, x - W / 2) / 6.2832 + .5, l = Math.floor(lane - 2.4);
