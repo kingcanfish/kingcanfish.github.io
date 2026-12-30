@@ -36,6 +36,12 @@
       "label": "Memos",
       "desc": "Passing thoughts, synced from my Telegram channel",
       "url": "https://memos.gxy.plus"
+    },
+    {
+      "art": "pages",
+      "label": "Pages",
+      "desc": "Web pages I've generated, all in one place",
+      "url": "https://pages.gxy.plus"
     }
   ],
   "keys": {

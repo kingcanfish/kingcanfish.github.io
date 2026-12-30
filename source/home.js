@@ -108,59 +108,140 @@ function mount(box, { px = 3, paper, ink, night: dim, setup }) {
   host.addEventListener('pointerleave', () => { lens.to = 0; if (calm) { lens.r = 0; draw(0); } });
 }
 
-// 主画面：绕极点旋转的星轨，压在三层山脊上。极点在右上三分点，左侧主峰与它成对角
+// 主画面：绕极点旋转的星轨，压在三层山上。极点在右上三分点，左侧主峰与它成对角，近处山坡上有一顶亮灯的帐篷
 const mountScene = () => mount($('#scene'), { paper: '#d5e0ee', ink: '#1f3f78', night: { paper: '#1b2c4f', ink: '#c6d6f3', deep: '#0f1a31' }, setup(W, H) {
-  const px = W * .667, py = H * .36, N = 1024, maxR = Math.ceil(Math.hypot(W, H)) + 2;
-  const trail = new Float32Array(maxR * N);
+  const px = W * .667, py = H * .36, TAU = 2 * Math.PI, maxR = Math.ceil(Math.hypot(Math.max(px, W - px), Math.max(py, H - py))) + 2;
+  // 每一圈 1 到 3 段拖尾，亮度和长短随机；预先画进「半径 × 角度」的表里，转动时只是平移读表
+  const N = 4096, trail = new Float32Array(maxR * N);
   for (let r = 2; r < maxR; r++) {
     if (hash(r * 3.3) < .22) continue;
-    const arcs = 1 + Math.floor(hash(r * 7.7) * 3);
-    for (let k = 0; k < arcs; k++) {
-      const s = hash(r * 13 + k * 5.1) * N | 0, len = (.09 + hash(r * 17 + k) * .24) * N | 0, b = .5 + hash(r * 23 + k) * .6;
-      for (let j = 0; j < len; j++) { const q = r * N + (s + j) % N; trail[q] = Math.max(trail[q], b * Math.pow(j / len, .7)); }
+    for (let k = 0, arcs = 1 + Math.floor(hash(r * 7.7) * 3); k < arcs; k++) {
+      const at = hash(r * 13 + k * 5.1) * N | 0, len = (.09 + hash(r * 17 + k) * .24) * N | 0, b = .5 + hash(r * 23 + k) * .6;
+      for (let j = 0; j < len; j++) { const q = r * N + (at + j) % N; trail[q] = Math.max(trail[q], b * Math.pow(j / len, .7)); }
     }
   }
-  const ri = new Int32Array(W * H), an = new Float32Array(W * H), hill = new Float32Array(W * H).fill(-1), mist = new Float32Array(W * H);
-  const ridge = (x, base, amp, f, seed) => H * (base - amp * fbm(x / W * f + seed));
+  const ri = new Uint16Array(W * H), an = new Float32Array(W * H), hill = new Float32Array(W * H).fill(-1), dark = new Float32Array(W * H);
+  const fold = (x) => 1 - Math.abs(2 * noise(x) - 1), crest = (x) => fold(x) * .58 + fold(x * 2.3 + 7) * .26 + noise(x * 6.1 + 19) * .16;
+  const line = (f) => Float32Array.from({ length: W + 16 }, (_, k) => f((k - 8) / W));
+  const lift = (u) => H * (.2 * Math.exp(-(((u - .2) / .15) ** 2)) - .07 * smooth(.42, .7, u)); // 左边隆起，极点下方压低
+  const A = line((u) => H * (.95 - .42 * crest(u * 5 + 3.2)) - lift(u)), B = line((u) => H * (1.04 - .36 * crest(u * 6.5 + 40)) - lift(u) * .5), C = line((u) => H * (.985 - .13 * fbm(u * 6 + 77)));
+  const pine = (x) => { let h = 0; for (let k = Math.floor(x / 5) - 1; k <= x / 5 + 1; k++) if (hash(k * 1.7) > .38) h = Math.max(h, (3 + hash(k * 4.3) * H * .055) - Math.abs(x - (k * 5 + hash(k * 9.1) * 4)) * 2.6); return h; };
+  const tx = Math.round(W * .47), clear = Math.max(16, W * .045);
+  const spur = (x, d, n) => fold((x + d * .8) * .05 + n) * fold((x - d * .8) * .05 + n + 9); // 从山脊斜着垂下来的山梁
   for (let x = 0; x < W; x++) {
-    const u = x / W, lift = H * (.2 * Math.exp(-(((u - .2) / .17) ** 2)) - .07 * smooth(.42, .7, u)); // 左边隆起，极点下方压低
-    const a = ridge(x, .93, .46, 5, 3) - lift, b = ridge(x, 1.02, .42, 7, 40) - lift * .5, c = ridge(x, 1.08, .34, 10, 77);
+    const a = A[x + 8], b = B[x + 8], away = Math.abs(x - tx), c = C[x + 8] - (away > clear ? pine(x) * Math.min(1, (away - clear) / 8) : 0);
     for (let y = 0; y < H; y++) {
       const i = y * W + x, dx = x - px, dy = y - py;
-      ri[i] = Math.hypot(dx, dy); an[i] = (Math.atan2(dy, dx) / (2 * Math.PI) + 1) * N;
-      if (y > c) hill[i] = 1; else if (y > b) hill[i] = .74 - .3 * (y - b) / (H * .2); else if (y > a) hill[i] = .46 - .34 * (y - a) / (H * .24);
-      // 夜里的山是暗的剪影，只在山脊上留一点光，往下淡掉
-      mist[i] = -Math.max(.001, y > c ? 0 : y > b ? .15 - 1.5 * (y - b) / H : .22 - 1.5 * (y - a) / H);
+      ri[i] = Math.hypot(dx, dy); an[i] = (Math.atan2(dy, dx) / TAU + 1) * N;
+      if (y > c) { hill[i] = 1; dark[i] = -.001; continue; }
+      const mid = y > b; if (!mid && y <= a) continue;
+      // 山脊清楚，山脚隐进雾里：白天的雾是留白，夜里的雾是微光
+      const L = mid ? b : a, d = y - L, f = clamp(d / Math.max(6, (mid ? c : Math.min(b, c)) - L)), g = spur(x, d, mid ? 5 : 60) - .3;
+      hill[i] = d < 1 ? (mid ? .9 : .7) : Math.max(.03, (mid ? .78 : .5) * (1 - .8 * f * f) + g * (mid ? .5 : .55) * (1 - f));
+      dark[i] = -Math.max(.001, (mid ? .4 : .24) * f * f + Math.max(0, g) * (mid ? .22 : .5) * (1 - f));
     }
   }
-  return (x, y, i, t) => hill[i] >= 0 ? (night ? mist[i] : hill[i]) : trail[ri[i] * N + ((an[i] - t * 5 + 1e6 * N) | 0) % N];
+  // 帐篷和看星星的人
+  const base = Math.round(C[tx + 8]), put = (x, y, v, n) => { if (x >= 0 && x < W && y >= 0 && y < H) { hill[y * W + x] = v; dark[y * W + x] = n; } };
+  const th = Math.max(5, Math.round(H * .045));
+  const mx = tx + th + 6, man = ['.X.', '.X.', 'XXX', 'XXX', '.X.', 'X.X', 'X.X'];
+  for (let y = base - th - 4; y <= base; y++) for (let x = tx - th - 4; x < mx + 7; x++) if (((x - tx - 4) / (th + 8)) ** 2 + ((y - base) / (th + 4)) ** 2 < 1) put(x, y, .05, -.001); // 周围留空，好认
+  for (let y = 0; y <= th; y++) for (let x = -y; x <= y; x++) { const edge = Math.abs(x) >= y - 1 || y === th; put(tx + x, base - th + y, edge ? 1 : .04, edge ? .5 : 1); }
+  man.forEach((l, y) => [...l].forEach((ch, x) => ch === 'X' && put(mx + x, base - 6 + y, 1, 1)));
+  for (let x = tx - th - 2; x < mx + 4; x++) for (let y = base + 1; y < H; y++) put(x, y, 1, -.001);
+  return (x, y, i, t) => {
+    if (hill[i] >= 0) return night ? dark[i] : hill[i];
+    return trail[ri[i] * N + ((an[i] - t * 8 + 1e4 * N) | 0) % N]; // 约 8.5 分钟转一圈
+  };
 } });
 
-// 四个去处各有一张小画
+// 每个去处各有一张小画
 const ART = {
-  blog:  { paper: '#dfe4da', ink: '#47593f', night: { paper: '#1c2a20', ink: '#9db892' }, setup: (W, H) => { // 逐字写下去，写满一行就往上卷一行；每五行空一行
-    const m = Math.round(W * .12), cells = Math.floor((W - 2 * m) / 5), top = Math.floor(H * .72), LINE = 3, GAP = .8, PARA = LINE * 5 + GAP;
-    const width = (g) => g % 6 === 5 ? 0 : Math.round((.5 + hash(g * 3.1) * .5) * cells);
+  blog:  { paper: '#dfe4da', ink: '#47593f', night: { paper: '#1c2a20', ink: '#9db892' }, setup: (W, H) => { // 稿纸上正在写的文章，写满一行就往上卷一行
+    // 一篇文章逐行的版式：T 标题，p 正文，e 段尾，i 插图，q 引用，r 引用末行，_ 空行
+    const DOC = 'T_ppppe_iiiii_qqr_pppe_', N = DOC.length, ROW = 9, IMG = DOC.indexOf('i'), IH = 5 * ROW - 2;
+    const secs = [...DOC].map((c) => ({ _: .5, i: .7, T: 1.8 })[c] || 2.4), loop = secs.reduce((a, b) => a + b);
+    const m = Math.round(W * .1), w = W - 2 * m, top = Math.floor(H * .8), t0 = secs.slice(0, 20).reduce((a, b) => a + b);
+    const mod = (n) => ((n % N) + N) % N;
+    const width = (g) => { const h = hash(g * 3.1); return Math.round(w * ({ _: 0, i: 1, T: .5 + h * .2, e: .3 + h * .3, r: .4 + h * .2, q: .84 + h * .1 }[DOC[mod(g)]] ?? .86 + h * .14)); };
     let now = -1, g0, typed, shift, caret;
     return (x, y, i, t) => {
       if (t !== now) { now = t;
-        const c = Math.floor(t / PARA), u = t - c * PARA, k = Math.min(5, Math.floor(u / LINE)), p = k < 5 ? (u - k * LINE) / LINE : (u - LINE * 5) / GAP;
-        g0 = 600 + c * 6 + k; typed = Math.floor(width(g0) * Math.min(1, p / .8)); shift = Math.round(9 * smooth(k < 5 ? .86 : .5, 1, p)); caret = p < .8 || p > .86 || k === 5; }
-      const yy = y + shift - top, row = Math.floor(yy / 9), inRow = yy - row * 9 < 4, col = Math.floor((x - m) / 5), g = g0 + row;
-      if (row === 0 && caret && x >= m + typed * 5 && x < m + typed * 5 + 2 && yy < 5) return 1;
-      return row <= 0 && inRow && col >= 0 && col < (row ? width(g) : typed) && hash(col + g * 57) > .18 ? 1 : .14 * Math.pow(y / H, 2);
+        const T = t + t0, c = Math.floor(T / loop); let u = T - c * loop, k = 0; while (k < N - 1 && u >= secs[k]) u -= secs[k++];
+        const p = u / secs[k], blank = DOC[k] === '_', pic = DOC[k] === 'i';
+        g0 = c * N + k; typed = Math.floor(width(g0) * Math.min(1, p / .8) / 4) * 4; if (p >= .8) typed = width(g0); shift = Math.round(ROW * smooth(blank || pic ? .5 : .86, 1, p)); caret = !pic; }
+      const yy = y + shift - top, row = Math.floor(yy / ROW), v = yy - row * ROW, g = g0 + row, r = mod(g), c = DOC[r], u = x - m;
+      if (row === 0 && caret && u >= typed + 1 && u < typed + 3 && v < 6) return 1;
+      if (row <= 0 && u >= 0 && u < (row ? width(g) : typed)) {
+        if (c === 'i') { const V = (r - IMG) * ROW + v; if (V < IH) return picture(u, V, Math.floor(g / N)); }
+        else if (c === 'T') { if (v < 6) return hash((u / 7 | 0) + g * 57) > .14 || u < 7 ? 1 : 0; }
+        else if (c === 'q' || c === 'r') { if (u < 2) return 1; if (u > 7 && v < 4) return hash((u / 4 | 0) + g * 57) > .2 ? .6 : 0; }
+        else if (v < 4) return hash((u / 4 | 0) + g * 57) > .2 ? 1 : 0;
+      }
+      if (row <= 0 && (c === 'q' || c === 'r') && u >= 0 && u < 2 && row) return 1;
+      if (x === m - 5) return .5; // 稿纸的竖边线
+      return v === 6 && x % 3 === 0 ? 1 : 0; // 稿纸横线
+    };
+    function picture(u, v, n) { // 插图：山、太阳和水面，每篇的山形不同
+      if (u < 1 || u >= w - 1 || v < 1 || v >= IH - 1) return 1;
+      const sea = IH * .74, a = IH * (.72 - .62 * fbm(u / w * 5 + n * 7.3 + 3)), b = IH * (.86 - .5 * fbm(u / w * 8 + n * 3.7 + 40)), sx = w * (.62 + .2 * hash(n + 5)), d = Math.hypot(u - sx, v - IH * .26);
+      if (v > sea) return (v - sea | 0) % 3 === 0 && noise(u * .22 + v * 9) > .42 ? .9 : .22;
+      return v > b ? .85 : v > a ? .45 : d < IH * .13 ? 1 : .2 * (1 - v / sea) + .04;
+    }
+  } },
+  run:   { paper: '#eadfce', ink: '#8a5a2b', night: { paper: '#2e2318', ink: '#d3a56f' }, setup: (W, H) => { // 跑道撑满画面，内外场是修剪过的草地
+    const LW = H * .075, S = Math.max(0, W / 2 - H * .52), r = 4.4 * LW, L = 4 * S + 2 * Math.PI * r; // 道宽、半条直道、弯道半径、一圈长度
+    return (x, y, i, t) => {
+      const dx = x - W / 2, dy = y - H / 2, lane = Math.hypot(Math.max(0, Math.abs(dx) - S), dy) / LW;
+      if (lane < 2.4) return Math.floor(dx / 9 + 100) & 1 ? .26 : .1; // 内场
+      if (lane > 6.4 + 1 / LW) return .2 + .3 * smooth(6.4, 9.5, lane); // 外场，越往角落越深
+      const l = Math.floor(lane - 2.4); if ((lane - 2.4 - l) * LW < 1) return 1; // 分道线
+      const q = dx < -S ? 2 * S + r * Math.atan2(-dx - S, -dy) : dx > S ? 4 * S + r * (Math.PI + Math.atan2(dx - S, dy)) : dy < 0 ? S - dx : 3 * S + Math.PI * r + dx; // 逆时针跑过的距离
+      const p = (q / L - t * (.05 + l * .008) + hash(l * 9 + 2) + 1e4) % 1; return .95 * Math.pow(p, 5);
     }; } },
-  run:   { paper: '#eadfce', ink: '#8a5a2b', night: { paper: '#2e2318', ink: '#d3a56f' }, setup: (W, H) => (x, y, i, t) => { // 跑道
-    const cx = Math.max(0, Math.abs(x - W / 2) - W * .16), d = Math.hypot(cx, (y - H / 2) * 1.05), lane = d / (H * .075);
-    if (lane < 2.4 || lane > 6.4) return 0; const a = Math.atan2(y - H / 2, x - W / 2) / 6.2832 + .5, l = Math.floor(lane - 2.4);
-    if ((lane - 2.4) % 1 < .16) return 1; const p = (a - t * (.05 + l * .008) + hash(l * 9 + 2) + 100) % 1; return .95 * Math.pow(p, 5); } },
-  photo: { paper: '#e9dcdf', ink: '#7c3f50', night: { paper: '#301d26', ink: '#d596a7' }, setup: (W, H) => (x, y, i, t) => { // 光圈
-    const dx = x - W / 2, dy = y - H / 2, d = Math.hypot(dx, dy), R = H * .42; if (d > R) return 0;
-    const open = R * (.42 + .1 * Math.sin(t * .6)), a = Math.atan2(dy, dx) + t * .05, s = Math.PI / 3.5, k = ((a % s) + s) % s;
-    if (d * Math.cos(k - s / 2) < open) return 0; const k2 = (((a + (d - open) / R * 1.1) % s) + s) % s; return .3 + .75 * k2 / s; } },
+  photo: { paper: '#e9dcdf', ink: '#7c3f50', night: { paper: '#301d26', ink: '#d596a7' }, setup: (W, H) => { // 取景框里的海上落日，水面拖着一道光
+    const hy = Math.round(H * .58), R = H * .23, sx = Math.round(W * .64), isle = (x) => H * .13 * Math.sqrt(Math.max(0, 1 - ((x / W - .2) / .2) ** 2)) * (.55 + .6 * fbm(x / W * 9 + 21));
+    const inset = Math.round(H * .1), arm = Math.round(H * .13);
+    // 四个角的折线框，dx、dy 是到框中心的距离
+    const corners = (dx, dy, hw, hh, len) => { const a = Math.abs(dx), b = Math.abs(dy); return (a === hw && b <= hh && b > hh - len) || (b === hh && a <= hw && a > hw - len); };
+    let now = -1, sy, box;
+    return (x, y, i, t) => {
+      if (t !== now) { now = t; sy = Math.round(hy - R * (.42 + .2 * Math.sin(t * .25))); const c = t % 7; box = Math.round(R + 4 + 5 * (1 - smooth(0, .7, c)) + 5 * smooth(6.3, 7, c)); } // 对焦框每 7 秒重新合焦一次
+      if (corners(x - (W >> 1), y - (H >> 1), (W >> 1) - inset, (H >> 1) - inset, arm)) return 1;
+      if (corners(x - sx, y - sy, box, box, 4)) return 1;
+      const dx = x - sx;
+      if (y < hy) {
+        if (Math.hypot(dx, y - sy) < R) return .92;
+        if (hy - y < isle(x)) return .5;
+        return .03 + .15 * Math.pow(y / hy, 2.5); // 越近海面，天色越浓
+      }
+      if (y === hy) return Math.abs(dx) < R ? 1 : .6;
+      const f = (y - hy) / (H - hy), row = (y - hy) / 2 | 0; if ((y - hy) & 1) return .05;
+      const near = Math.abs(dx) < R * (.55 + 1.1 * f) * (.55 + .75 * noise(row * 3.7 + t * .9)); // 光的痕迹，越近越宽
+      return noise(x * (.3 - .16 * f) + row * 17 + t * (near ? 1.1 : .35)) > (near ? .3 : .74) ? (near ? 1 : .55) : .05;
+    }; } },
   memos: { paper: '#d9e4e6', ink: '#2c5f69', night: { paper: '#142a30', ink: '#8abdc7' }, setup: (W, H) => (x, y, i, t) => { // 雨落水面
     let v = .16 * y / H; for (let k = 0; k < 6; k++) { const T = t / 5 + k / 6, n = Math.floor(T), f = T - n; const cx = hash(n * 7 + k * 31) * W, cy = (.15 + hash(n * 11 + k * 17) * .7) * H;
       const d = Math.hypot(x - cx, (y - cy) * 2.1), r = f * H * 1.1; const w = Math.abs(d - r); if (w < 3) v = Math.max(v, .95 * (1 - f)); const w2 = Math.abs(d - r * .6); if (w2 < 2) v = Math.max(v, .7 * (1 - f)); } return v; } },
+  pages: { paper: '#e0dcec', ink: '#54457f', night: { paper: '#231d3a', ink: '#ad9fd8' }, setup: (W, H) => { // 一排网页往左走，从右边进来时是空白页，边走边生成内容
+    const pw = 46, step = 58, ph = Math.round(H * .7);
+    // 版式：0 图文，1 柱状图，2 卡片，3 文章。u、v 是页面内容区里的坐标，返回亮度
+    const LAY = [
+      (u, v, n, w, h) => v < h * .45 ? (u + v * .8 > w * .75 ? .7 : .35) : (v - (h * .45 | 0)) % 6 > 2 && (v - (h * .45 | 0)) % 6 < 5 && u < w * (.55 + .45 * hash(n + (v / 6 | 0) * 3)) ? .9 : 0,
+      (u, v, n, w, h) => v < 3 ? (u < w * .5 ? 1 : 0) : v > h - 2 ? 1 : u % 6 < 4 && v > 7 && h - v < (h - 9) * (.25 + .75 * hash(n * 5 + (u / 6 | 0))) ? .75 : 0,
+      (u, v, n, w, h) => { const cw = (w + 3) / 2 | 0, ch = (h + 3) / 3 | 0, a = u % cw, b = v % ch; return a < cw - 3 && b < ch - 3 && u < cw * 2 && v < ch * 3 ? [.3, .55, .85][(hash(n * 7 + (u / cw | 0) + (v / ch | 0) * 2) * 3) | 0] : 0; },
+      (u, v, n, w) => v < 4 ? (u < w * .7 ? 1 : 0) : v > 7 && (v - 8) % 5 < 2 && u < w * (.6 + .4 * hash(n * 3 + (v / 5 | 0))) ? .85 : 0,
+    ];
+    return (x, y, i, t) => {
+      const X = x + Math.floor(t * 7) + 5800, n = Math.floor(X / step), a = X - n * step, top = Math.round(H * (.1 + .1 * hash(n * 2.3))), b = y - top;
+      if (a >= pw || b < 0 || b >= ph) return .1 + .16 * y / H; // 桌面
+      if (a === 0 || a === pw - 1 || b === 0 || b === ph - 1 || b === 7) return 1; // 边框
+      if (b < 7) return b > 2 && b < 5 && a > 2 && a < 12 && (a - 3) % 3 < 2 ? 1 : 0; // 标题栏三个点
+      const u = a - 5, v = b - 12, w = pw - 10, h = ph - 17;
+      if (u < 0 || u >= w || v < 0 || v >= h) return 0;
+      const done = clamp((W - (x - a) - pw * .5) / Math.min(W * .55, 150)) * h * 1.05;
+      return v < done ? (done < h && v > done - 1.5 ? 1 : LAY[n % 4](u, v, n, w, h)) : 0;
+    }; } },
 };
 
 // ---- 配置：config/site-config.json 覆盖页面里的默认文案，中文页再叠一层 site-config.zh.json ----

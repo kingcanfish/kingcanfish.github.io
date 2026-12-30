@@ -27,6 +27,10 @@
     "memos": {
       "label": "絮语",
       "desc": "碎碎念，同步自 Telegram 频道"
+    },
+    "pages": {
+      "label": "散页",
+      "desc": "生成的网页，都收在这里"
     }
   },
   "tags": [

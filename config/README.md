@@ -10,7 +10,7 @@
 | `profile.greeting` / `headline` | 首屏大标题的第一行 / 第二行 |
 | `profile.quote` / `bio` | 大图下面的题记 / 一句话介绍 |
 | `profile.closing` | 联系方式标题下面那句话 |
-| `entries` | 四个入口，见下 |
+| `entries` | 首页的入口卡片，见下 |
 | `keys.pgp` | PGP 公钥指纹，40 位十六进制，不带空格 |
 | `socialLinks` | 联系方式，见下 |
 | `tags` | 抽标签按钮的标签池，第一个是默认显示的 |
@@ -32,6 +32,9 @@
 - `run`：跑道
 - `photo`：光圈
 - `memos`：雨落水面
+- `pages`：一排正在生成的网页
+
+桌面上按配置里的顺序错落排列：第一张最大，竖占两行；第二、三张叠在它右边；第四张窄、第五张宽；再往后每行三张。手机上一张一行。宽度在 `source/home.css` 的 `.place` 里。
 
 小画的代码在 `source/home.js` 的 `ART` 里。
 
